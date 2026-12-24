@@ -16,23 +16,61 @@
     ui.addEventListener(e, (ev) => ev.stopPropagation());
   $('co-open').onclick = () => ($('co-box').hidden = !$('co-box').hidden);
 
-  // фигурка второго игрока
-  const friend = new T.Group();
-  const part = (w, h, d, color, y, z = 0) => {
-    const m = new T.Mesh(new T.BoxGeometry(w, h, d), new T.MeshLambertMaterial({ color }));
-    m.position.set(0, y, z);
-    friend.add(m);
+  // второй игрок: низкополигональный кролик (лицом в сторону -z)
+  const friend = new T.Group(), bunny = new T.Group(), goal = new T.Vector3();
+  friend.add(bunny);
+  const skin = (color) => new T.MeshPhongMaterial({ color, emissive: color, emissiveIntensity: 0.18, shininess: 0, flatShading: true });
+  const white = skin('#f7efee'), pink = skin('#efc4c8'), dark = skin('#6a555c'), shine = new T.MeshBasicMaterial({ color: '#ffffff' });
+  const add = (geo, m, x, y, z, sx = 1, sy = 1, sz = 1, rz = 0) => {
+    const o = new T.Mesh(geo, m);
+    o.position.set(x, y, z);
+    o.scale.set(sx, sy, sz);
+    o.rotation.z = rz;
+    bunny.add(o);
   };
-  part(0.45, 0.8, 0.28, '#c25b6a', 0.85);
-  part(0.34, 0.45, 0.22, '#3d3550', 0.23);
-  part(0.34, 0.34, 0.34, '#f0c3a0', 1.45);
-  part(0.38, 0.12, 0.38, '#5a3826', 1.65);
-  part(0.06, 0.05, 0.02, '#222', 1.47, -0.18);
-  friend.children[4].position.x = -0.08;
-  part(0.06, 0.05, 0.02, '#222', 1.47, -0.18);
-  friend.children[5].position.x = 0.08;
+  const ball = (r, n = 1) => new T.IcosahedronGeometry(r, n);
+    // голова: тот же гранёный шар, но книзу шире
+    const headGeo = ball(0.42, 2), pos = headGeo.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const k = pos.getY(i) / 0.42; // -1 низ, 1 верх
+      pos.setX(i, pos.getX(i) * (1 + (k < 0 ? -0.34 * k : -0.16 * k)));
+      if (k < 0) pos.setY(i, pos.getY(i) * 0.88);
+    }
+    add(headGeo, white, 0, 0.9, 0, 1.06, 0.9, 0.95);
+  // гранёные фигуры вращения: ухо с широким верхом и рука, расширяющаяся к ладони
+  const lathe = (pts) => new T.LatheGeometry(pts.map(([x, y]) => new T.Vector2(x, y)), 6);
+  const ear = lathe([[0, 0], [0.11, 0], [0.138, 0.3], [0.13, 0.52], [0.085, 0.65], [0, 0.69]]);
+  const arm = lathe([[0, -0.17], [0.052, -0.16], [0.076, -0.12], [0.08, 0.17], [0, 0.19]]);
+  const leg = lathe([[0, 0], [0.082, 0], [0.095, 0.035], [0.085, 0.3], [0, 0.37]]);
+  const body = new T.LatheGeometry([[0, 0.2], [0.18, 0.2], [0.21, 0.25], [0.212, 0.36], [0.152, 0.54], [0.105, 0.66], [0, 0.7]].map(([x, y]) => new T.Vector2(x, y)), 10);
+  add(body, white, 0, 0, 0, 1, 1, 0.9); // тело: снизу узкое и ровное
+  const wool = skin("#b9767c");
+  add(new T.TorusGeometry(0.18, 0.062, 6, 14), wool, 0, 0.555, 0, 1, 0.92, 1); // шарф вокруг шеи
+  bunny.children[bunny.children.length - 1].rotation.x = Math.PI / 2;
+  add(new T.BoxGeometry(0.095, 0.21, 0.04), wool, 0.075, 0.43, -0.21, 1, 1, 1, 0.14); // свисающий конец
+  for (const s of [-1, 1]) {
+    add(ear, white, s * 0.126, 1.16, 0, 1, 1, 0.68, -s * 0.03); // ухо
+    add(ear, pink, s * 0.127, 1.25, -0.05, 0.5, 0.72, 0.4, -s * 0.03);
+    add(ball(0.058, 2), dark, s * 0.18, 0.88, -0.378, 1, 1.15, 0.55); // глаз
+    add(ball(0.013), shine, s * 0.18 - 0.016, 0.905, -0.412);
+    add(arm, white, s * 0.22, 0.42, -0.02, 1, 1.15, 1, s * 0.62); // рука: верх глубоко в теле
+    add(leg, white, s * 0.095, 0, -0.02, 1, 1, 1.2); // ножка
+    add(new T.TorusGeometry(0.021, 0.006, 4, 6, Math.PI), dark, s * 0.021, 0.79, -0.392, 1, 1, 1, Math.PI); // ротик «w»
+  }
+  add(ball(0.11), white, 0, 0.34, 0.26); // хвостик
   friend.visible = false;
   scene.add(friend);
+
+  // плавное движение и прыжки на ходу
+  let hop = 0;
+  (function animate() {
+    requestAnimationFrame(animate);
+    const d = friend.position.distanceTo(goal);
+    friend.position.lerp(goal, 0.2);
+    if (d > 0.02 || Math.sin(hop) > 0.15) hop += 0.2;
+    else hop = 0;
+    bunny.position.y = Math.abs(Math.sin(hop)) * 0.12;
+  })();
 
   const pack = ({ id, t, r, x, y, z, c, off }) => ({ id, t, r, x, y, z, c, off: !!off });
   const env = () => ({ l: lightOn, w: look_.wall, f: look_.floor });
@@ -87,13 +125,14 @@
 
   function receive(m) {
     if (m.k === 'pos') {
+      goal.set(m.x, 0, m.z);
+      if (!friend.visible) friend.position.copy(goal);
       friend.visible = true;
-      friend.position.set(m.x, 0, m.z);
       friend.rotation.y = m.a;
       return;
     }
     if (m.k === 'hello' && role === 'host') {
-      if (m.n !== items.length) return send({ k: 'bad' });
+      if (m.n !== items.length + ':6x5') return send({ k: 'bad' });
       known = new Map();
       placed.forEach((o) => (o.id = o.id || Math.random().toString(36).slice(2, 10)));
       placed.forEach((o) => known.set(o.id, JSON.stringify(pack(o))));
@@ -131,7 +170,7 @@
   function wire(c) {
     conn = c;
     c.on('data', receive);
-    c.on('open', () => role === 'guest' && send({ k: 'hello', n: items.length }));
+    c.on('open', () => role === 'guest' && send({ k: 'hello', n: items.length + ':6x5' }));
     c.on('close', () => {
       if (conn !== c) return;
       ready = false;

@@ -2,7 +2,7 @@
 // комната
 const room = new T.Group();
 scene.add(room);
-box(room, 8.4, 0.4, 8.4, '#5a3a30', 0, -0.22, 0);
+box(room, 6.4, 0.4, 5.4, '#5a3a30', 0, -0.22, 0);
 const wood = tex(
   256,
   (g, n) => {
@@ -33,8 +33,8 @@ const wood = tex(
   2,
   2,
 );
-const floor = box(room, 8, 0.04, 8, '#fff', 0, -0.02, 0);
-floor.geometry = new T.BoxGeometry(8, 0.04, 8, 22, 1, 22);
+const floor = box(room, 6, 0.04, 5, '#fff', 0, -0.02, 0);
+floor.geometry = new T.BoxGeometry(6, 0.04, 5, 22, 1, 22);
 floor.material = new T.MeshPhongMaterial({ specular: 0, map: wood, fog: false });
 const paper = tex(
   128,
@@ -79,20 +79,20 @@ const paper = tex(
 );
 const wallMat = new T.MeshPhongMaterial({ map: paper, fog: false, shininess: 0 });
 const wall = (w, d, x, z) => {
-  box(room, w, 3.6, d, '#fff', x, 1.6, z).material = wallMat;
+  box(room, w, 3.1, d, '#fff', x, 1.35, z).material = wallMat;
 };
 [
-  [-4.2, -0.025, -0.2, 3.4],
-  [2.025, 4.2, -0.2, 3.4],
+  [-3.2, -0.025, -0.2, 2.9],
+  [2.025, 3.2, -0.2, 2.9],
   [-0.025, 2.025, -0.2, 1.125],
-  [-0.025, 2.025, 2.675, 3.4],
+  [-0.025, 2.025, 2.675, 2.9],
 ].forEach(([a, b, c, d]) => {
   const m = box(room, b - a, d - c, 0.2, '#fff', (a + b) / 2, (c + d) / 2, -4.1);
   m.material = wallMat;
   const p = m.geometry.attributes.position,
     u = m.geometry.attributes.uv;
   for (let i = 0; i < p.count; i++)
-    u.setXY(i, (p.getX(i) + m.position.x + 4.2) / 8.4, (p.getY(i) + m.position.y + 0.2) / 3.6);
+    u.setXY(i, (p.getX(i) + m.position.x + 3.2) / 6.4, (p.getY(i) + m.position.y + 0.2) / 3.1);
 });
 // профильные плинтусы: пол и потолок, в углах стык под 45°
 const skirt = [
@@ -103,10 +103,10 @@ const skirt = [
   [0, 0.2],
 ];
 const crown = [
-  [0, 3.24],
-  [0.1, 3.36],
-  [0.1, 3.4],
-  [0, 3.4],
+  [0, 2.74],
+  [0.1, 2.86],
+  [0.1, 2.9],
+  [0, 2.9],
 ];
 function trim(prof, c, x, z, ry, len, m0 = 1, m1 = 1) {
   const geo = new T.ExtrudeGeometry(new T.Shape(prof.map((q) => new T.Vector2(...q))), {
@@ -124,17 +124,17 @@ function trim(prof, c, x, z, ry, len, m0 = 1, m1 = 1) {
   add(room, geo, c, x, 0, z).rotation.y = ry;
 }
 [
-  [-4, -4, 0],
-  [4, 4, Math.PI],
-  [4, -4, -Math.PI / 2],
-].forEach(([x, z, r]) => {
-  trim(skirt, '#6d4434', x, z, r, 8);
-  trim(crown, '#6d4434', x, z, r, 8);
+  [-3, -2.5, 0, 6],
+  [3, 2.5, Math.PI, 6],
+  [3, -2.5, -Math.PI / 2, 5],
+].forEach(([x, z, r, len]) => {
+  trim(skirt, '#6d4434', x, z, r, len);
+  trim(crown, '#6d4434', x, z, r, len);
 });
-trim(crown, '#6d4434', -4, 4, Math.PI / 2, 8);
-trim(skirt, '#6d4434', -4, 4, Math.PI / 2, 1.75, 1, 0);
-trim(skirt, '#6d4434', -0.75, 4, Math.PI / 2, 4.75, 0, 1);
-wall(0.2, 8.4, -4.1, 0);
+trim(crown, '#6d4434', -3, 2.5, Math.PI / 2, 5);
+trim(skirt, '#6d4434', -3, 2.5, Math.PI / 2, 0.75, 1, 0);
+trim(skirt, '#6d4434', -0.75, 2.5, Math.PI / 2, 3.75, 0, 1);
+wall(0.2, 5.4, -3.1, 0);
 [
   [2.3, 0.11, 1, 2.73],
   [2.3, 0.11, 1, 1.07],

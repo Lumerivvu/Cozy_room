@@ -1,8 +1,8 @@
 // Правила расстановки: прицел, поверхности, коллизии
-const SILL = { k: 'top', x: 1, y: 0.995, z: -3.84, w: 2.5, d: 0.32 };
+const SILL = { k: 'top', x: 1, y: 0.995, z: -2.34, w: 2.5, d: 0.32 };
 const isWall = (o) => items[o.t].on[0] === 'wall';
 const isCeil = (o) => items[o.t].on[0] === 'ceil';
-const CEIL_Y = 3.4;
+const CEIL_Y = 2.9;
 function surfaces() {
   const a = [SILL];
   for (const p of placed)
@@ -65,27 +65,27 @@ function target() {
   if (it.on[0] === 'wall') {
     let best;
     [
-      ['z', -3.98],
-      ['x', -3.98],
-      ['z', 3.98],
-      ['x', 3.98],
+      ['z', -2.48],
+      ['x', -2.98],
+      ['z', 2.48],
+      ['x', 2.98],
     ].forEach(([ax, v], r) => {
       const t = (v - O[ax]) / D[ax];
       if (t > 0 && (!best || t < best.t)) best = { t, r, ax, v };
     });
     const { t, r, ax, v } = best,
       along = ax === 'z' ? 'x' : 'z',
-      u = clamp(tidy(O[along] + D[along] * t), -3.95 + it.ww / 2, 3.95 - it.ww / 2),
-      y = clamp(tidy(O.y + D.y * t), it.wh / 2 + 0.2, 3.35 - it.wh / 2);
+      u = clamp(tidy(O[along] + D[along] * t), (along === 'x' ? -2.95 : -2.45) + it.ww / 2, (along === 'x' ? 2.95 : 2.45) - it.ww / 2),
+      y = clamp(tidy(O.y + D.y * t), it.wh / 2 + 0.2, 2.85 - it.wh / 2);
     return { t: sel, r, x: ax === 'z' ? u : v, y, z: ax === 'z' ? v : u };
   }
   if (it.on[0] === 'ceil') {
     // точка на потолке под прицелом; если смотрим не вверх, берём место впереди
     const flat = Math.hypot(D.x, D.z) || 1,
       k = D.y > 0.05 ? Math.min(4.5, ((CEIL_Y - O.y) / D.y) * flat) : 2,
-      edge = 4 - Math.min(it.fp, 1) / 2,
-      at = (v) => clamp(tidy(v), -edge, edge);
-    return { t: sel, r: rot, x: at(O.x + (D.x / flat) * k), y: CEIL_Y, z: at(O.z + (D.z / flat) * k) };
+      cut = Math.min(it.fp, 1) / 2,
+      at = (v, h) => clamp(tidy(v), cut - h, h - cut);
+    return { t: sel, r: rot, x: at(O.x + (D.x / flat) * k, 3), y: CEIL_Y, z: at(O.z + (D.z / flat) * k, 2.5) };
   }
   let hitS;
   for (const f of surfaces()) {
@@ -105,9 +105,9 @@ function target() {
 }
 function floorTarget() {
   const [w, d] = sel < 0 ? [1, 1] : size(sel, rot);
-  const snap = (p, s) =>
-    clamp(freeMode ? tidy(p) : Math.round(p + 4 - s / 2) - 4 + s / 2, -4 + s / 2, 4 - s / 2);
-  const at = ([x, z], y) => ({ t: sel, r: rot, x: snap(x, w), z: snap(z, d), y });
+  const snap = (p, s, h) =>
+    clamp(freeMode ? tidy(p) : Math.round(p + h - s / 2) - h + s / 2, s / 2 - h, h - s / 2);
+  const at = ([x, z], y) => ({ t: sel, r: rot, x: snap(x, w, 3), z: snap(z, d, 2.5), y });
   return at(aim(0), 0);
 }
 function free(o) {
