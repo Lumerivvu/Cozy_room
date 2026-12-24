@@ -132,7 +132,7 @@
       return;
     }
     if (m.k === 'hello' && role === 'host') {
-      if (m.n !== items.length + ':6x5') return send({ k: 'bad' });
+      if (m.n !== items.length) return send({ k: 'bad' });
       known = new Map();
       placed.forEach((o) => (o.id = o.id || Math.random().toString(36).slice(2, 10)));
       placed.forEach((o) => known.set(o.id, JSON.stringify(pack(o))));
@@ -170,7 +170,7 @@
   function wire(c) {
     conn = c;
     c.on('data', receive);
-    c.on('open', () => role === 'guest' && send({ k: 'hello', n: items.length + ':6x5' }));
+    c.on('open', () => role === 'guest' && send({ k: 'hello', n: items.length }));
     c.on('close', () => {
       if (conn !== c) return;
       ready = false;

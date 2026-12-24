@@ -47,8 +47,8 @@ function relight() {
         const a = (p.r * Math.PI) / 2;
         l.position.x += Math.sin(a) * 0.8;
         l.position.z += Math.cos(a) * 0.8;
-        l.position.x = Math.max(-2.95, Math.min(2.95, l.position.x));
-        l.position.z = Math.max(-2.45, Math.min(2.45, l.position.z));
+        l.position.x = Math.max(-3.95, Math.min(3.95, l.position.x));
+        l.position.z = Math.max(-3.95, Math.min(3.95, l.position.z));
       }
     }
   });

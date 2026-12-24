@@ -225,7 +225,6 @@ const flakes = (n, sz, o) => {
   for (let i = 0; i < n; i++) a.push(-4 + rnd() * 12, -0.5 + rnd() * 6, -4.4 - rnd() * 9);
   const p = pts(a, '#b4bedb', sz);
   world.remove(p);
-  p.position.z = 1.5;
   scene.add(p);
   p.material.fog = false;
   p.material.transparent = true;

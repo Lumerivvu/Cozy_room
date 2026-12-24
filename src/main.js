@@ -1,24 +1,13 @@
 // Загрузка сохранения и главный цикл
-// Старое сохранение (комната 8×8) остаётся нетронутым; переносим его копию в новую
-function fitOld(o) {
-  const cut = (v, d) => Math.sign(v) * Math.max(0, Math.abs(v) - d);
-  o.x = cut(o.x, 1);
-  o.z = cut(o.z, 1.5);
-  if (items[o.t].on[0] === 'wall') o.y = Math.min(o.y, 2.85 - items[o.t].wh / 2);
-  if (items[o.t].on[0] === 'ceil') o.y = CEIL_Y;
-  return o;
-}
 try {
-  const now = localStorage.getItem(KEY),
-    list = JSON.parse(now || localStorage.getItem('cozyroom-v1') || '[]');
-  list.forEach((o) => {
-    if (items[o.t]) spawn(now ? o : fitOld(o));
+  JSON.parse(localStorage.getItem(KEY) || '[]').forEach((o) => {
+    if (items[o.t]) spawn(o);
   });
 } catch (e) {}
 
 const blocked = (x, z) =>
-  Math.abs(x) > 2.7 ||
-  Math.abs(z) > 2.2 ||
+  Math.abs(x) > 3.7 ||
+  Math.abs(z) > 3.7 ||
   placed.some((p) => !items[p.t].flat && !items[p.t].small && !isWall(p) && covers(p, x, z, 0.22));
 let last = 0,
   walk = 0;

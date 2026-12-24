@@ -42,13 +42,6 @@ function ambient(t, dt) {
   hint.textContent = sw_ ? 'Клик или E: свет' : v && v.off ? 'E: включить' : 'E: выключить';
   hint.style.display = sw_ || isSource(v) ? 'block' : 'none';
 }
-// окно и дверь придвигаем вместе с дальней и ближней стенами
-room.children.forEach((o) => {
-  if (o.position.z < -3.5) o.position.z += 1.5;
-  else if (o.position.z > 3.5) o.position.z -= 1.5;
-});
-world.position.z = 1.5;
-moon.position.z += 1.5;
 room.traverse((m) => {
   if (m.isMesh) m.receiveShadow = true;
 });
@@ -56,7 +49,7 @@ const dust = new T.BufferGeometry();
 dust.setAttribute(
   'position',
   new T.Float32BufferAttribute(
-    [...Array(450)].map((_, i) => (i % 3 === 1 ? Math.random() * 3 : Math.random() * 5 - 2.5)),
+    [...Array(450)].map((_, i) => (i % 3 === 1 ? Math.random() * 3 : Math.random() * 7 - 3.5)),
     3,
   ),
 );
