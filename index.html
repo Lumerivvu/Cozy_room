@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Уютная комната</title>
+    <link rel="stylesheet" href="styles/main.css" />
+    <link rel="stylesheet" href="styles/catalog.css" />
+  </head>
+  <body>
+    <canvas id="c"></canvas>
+    <div id="vig"></div>
+    <div id="crosshair"></div>
+    <div id="break-ring" hidden></div>
+    <div id="pad">
+      <div>
+        <button data-k="KeyA">◀</button><button data-k="KeyW">▲</button
+        ><button data-k="KeyS">▼</button><button data-k="KeyD">▶</button>
+      </div>
+      <div>
+        <button data-a="use">E</button><button data-a="light">Свет</button><button data-a="rot">↻</button
+        ><button data-a="del">✕</button><button data-a="put">Поставить</button>
+      </div>
+    </div>
+    <div id="inv"></div>
+
+    <script src="vendor/three.min.js"></script>
+    <script src="src/core/renderer.js"></script>
+    <script src="src/core/shadows.js"></script>
+    <script src="src/core/pixellight.js"></script>
+    <script src="src/core/textures.js"></script>
+    <script src="src/core/materials.js"></script>
+    <script src="src/core/geometry.js"></script>
+    <script src="src/core/utils.js"></script>
+    <script src="src/audio/audio.js"></script>
+    <script src="src/catalog/models.js"></script>
+    <script src="src/catalog/properties.js"></script>
+    <script src="src/catalog/extra.js"></script>
+    <script src="src/catalog/cozy.js"></script>
+    <script src="src/catalog/decor.js"></script>
+    <script src="src/world/room.js"></script>
+    <script src="src/world/outdoors.js"></script>
+    <script src="src/world/window.js"></script>
+    <script src="src/world/lighting.js"></script>
+    <script src="src/world/interior.js"></script>
+    <script src="src/world/atmosphere.js"></script>
+    <script src="src/game/state.js"></script>
+    <script src="src/game/placement.js"></script>
+    <script src="src/game/objects.js"></script>
+    <script src="src/game/fx.js"></script>
+    <script src="src/ui/inventory.js"></script>
+    <script src="src/input/actions.js"></script>
+    <script src="src/game/interact.js"></script>
+    <script src="src/game/breaking.js"></script>
+    <script src="src/input/controls.js"></script>
+    <script src="src/ui/studio.js"></script>
+    <script src="src/game/merge.js"></script>
+    <script src="src/render/ps1.js"></script>
+    <script src="src/main.js"></script>
+    <script src="vendor/peerjs.min.js"></script>
+    <script src="src/net/coop.js"></script>
+  </body>
+</html>
